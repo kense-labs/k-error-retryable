@@ -3,8 +3,12 @@
 建议导入名为 `error_retryable`。以下为讨论用伪签名，未承诺 K ABI。
 
 ```text
-classify_retry(input, options) -> Result
-retryable_diagnostic(error) -> Diagnostic
+classify_retry(frames, at, codes, safe, remaining, out) -> i64
+is_transient_code(code, codes) -> bool
+should_retry(decision) -> bool
+is_transient(decision) -> bool
+backoff_ms(attempt, base_ms, max_ms) -> i64
+retryable_diagnostic(rc) -> const u8[:]
 ```
 
 | 契约 | 含义 |

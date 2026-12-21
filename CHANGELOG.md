@@ -2,6 +2,12 @@
 
 All notable changes to `k-error-retryable` follow [SemVer 2.0.0](https://semver.org/) and the K ecosystem versioning policy.
 
+## [0.3.0] - 2026-12-21
+
+### Added
+- Completed the `error_retryable` API with `is_transient_code`, `should_retry`, `is_transient`, and `backoff_ms`.
+- Expanded E2E tests and verification model coverage with buffer reuse.
+
 ## [0.2.2] - 2026-12-21
 
 ### Performance & Verification

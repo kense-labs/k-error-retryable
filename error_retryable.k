@@ -17,10 +17,27 @@ inline fn root_index(frames: const Frame[:], at: i64) -> i64 {
 }
 struct Decision { root: i64 = -1, code: i64 = 0, retry: bool = false, transient: bool = false }
 inline fn retryable_diagnostic(rc: i64) -> const u8[:] { if rc == 0 { return "ok"; } if rc == 3 { return "unknown frame"; } if rc == 4 { return "invalid attempt budget"; } return "invalid chain"; }
+inline fn is_transient_code(code: i64, codes: const i64[:]) -> bool {
+    for c in codes { if c == code { return true; } }
+    return false;
+}
+inline fn should_retry(d: Decision&) -> bool { return d.retry; }
+inline fn is_transient(d: Decision&) -> bool { return d.transient; }
+inline fn backoff_ms(attempt: i64, base_ms: i64, max_ms: i64) -> i64 {
+    if attempt < 0 || base_ms <= 0 || max_ms <= 0 { return 0; }
+    var delay = base_ms;
+    var step = attempt;
+    if step > 30 { step = 30; }
+    for _ in step {
+        if delay >= max_ms { return max_ms; }
+        delay = delay * 2;
+    }
+    return min(delay, max_ms);
+}
 // The caller supplies the transient root codes, replay safety, and remaining retries.
 inline fn classify_retry(frames: const Frame[:], at: i64, codes: const i64[:], safe: bool, remaining: i64, out: Decision&) -> i64 {
     if remaining < 0 { return 4; } let rc = validate(frames); if rc != 0 { return rc; }
     let root = root_index(frames, at); if root < 0 { return 3; }
-    let code = frames[root].code; var found = false; for c in codes { if c == code { found = true; break; } }
+    let code = frames[root].code; let found = is_transient_code(code, codes);
     out.root = root; out.code = code; out.transient = found; out.retry = found && safe && remaining > 0; return 0;
 }

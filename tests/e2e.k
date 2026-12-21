@@ -8,6 +8,8 @@ fn main() {
     frames[1].cause = 1; assert(error_retryable::classify_retry(frames[..], 2, codes[..], true, 1, d) == 2 && d.code == 503);
     frames[1].cause = 0; var b = error_retryable::Decision { .. };
     assert(error_retryable::classify_retry(frames[0..1], 0, codes[..], false, 3, b) == 0 && b.transient && !b.retry && d.retry);
-    assert(error_retryable::classify_retry(frames[..], 2, codes[..], true, 1, b) == 0 && b.retry && b.code == d.code);
+    assert(error_retryable::classify_retry(frames[..], 2, codes[..], true, 1, b) == 0 && error_retryable::should_retry(b) && error_retryable::is_transient(b) && b.code == d.code);
+    assert(error_retryable::is_transient_code(503, codes[..]) && !error_retryable::is_transient_code(404, codes[..]));
+    assert(error_retryable::backoff_ms(0, 100, 1000) == 100 && error_retryable::backoff_ms(3, 100, 1000) == 800 && error_retryable::backoff_ms(5, 100, 1000) == 1000 && error_retryable::backoff_ms(-1, 100, 1000) == 0);
     print("E2E OK");
 }
